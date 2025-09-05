@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout:  false,
+})
+
 const { loggedIn, user, fetch: refreshSession } = useUserSession()
 const credentials = reactive({
   username: '',
