@@ -30,4 +30,13 @@ userSchema.statics.updateUserByUsername = async function (username, updates) {
   return updatedUser
 }
 
+// Поиск id пользователя по имени
+userSchema.statics.getIdByUsername = async function (username: string) {
+  const user = await this.findOne({ username }).select('_id');
+  if (!user) throw new Error('User not found');
+  return user._id;
+}
+
 export default mongoose.model('User', userSchema)
+
+

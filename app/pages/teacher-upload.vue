@@ -2,17 +2,17 @@
 definePageMeta({ middleware: "teacher" });
 
 // список вопросов
-const questions = reactive([
-  {
-    text: "",
-    options: [{ id: Date.now(), text: "", correct: false }],
-  },
-]);
+const questions = reactive<
+  { text: string; options: { id: number; text: string; correct: boolean }[] }[]
+>([]);
 
 function addQuestion() {
   questions.push({
     text: "",
-    options: [{ id: Date.now(), text: "", correct: false }],
+    options: [
+      { id: Date.now(), text: "", correct: false },
+      { id: Date.now() + 1, text: "", correct: false },
+    ],
   });
 }
 
@@ -21,10 +21,12 @@ function addOption(qIndex: number) {
 }
 
 async function submitAssignment() {
-  const type = (document.getElementById("type") as HTMLInputElement).value;
-  const subject = (document.getElementById("subject") as HTMLInputElement)
+  const type = (document.getElementById("type") as HTMLSelectElement).value;
+  const subject = (document.getElementById("subject") as HTMLSelectElement)
     .value;
-  const fileInput = document.getElementById("fileInput") as HTMLInputElement;
+  const fileInput = document.getElementById(
+    "fileInput"
+  ) as HTMLInputElement | null;
   const maxScore = (document.getElementById("maxScore") as HTMLInputElement)
     .value;
   const groups = (document.getElementById("groups") as HTMLInputElement).value;
@@ -33,6 +35,10 @@ async function submitAssignment() {
 
   if (!type || !subject || !maxScore || !groups || !dueDate) {
     alert("Пожалуйста, заполните все обязательные поля!");
+    return;
+  }
+  if (!fileInput?.files?.length && !questions.length) {
+    alert("Задание должно содержать тест или материал");
     return;
   }
   const formData = new FormData();
@@ -44,13 +50,16 @@ async function submitAssignment() {
   }
 
   formData.append("type", type);
-  formData.append("type", subject);
+  formData.append("subject", subject);
   formData.append("maxScore", maxScore);
   formData.append("groups", groups);
   formData.append("dueDate", dueDate);
-  formData.append("questions", JSON.stringify(questions));
 
-  const response = await fetch("/api/assignments", {
+  if (questions.length > 0) {
+    formData.append("questions", JSON.stringify(questions));
+  }
+
+  const response = await fetch("/api/teacher-upload", {
     method: "POST",
     body: formData,
   });
@@ -102,7 +111,7 @@ async function submitAssignment() {
         </h2>
         <input
           type="file"
-          id="file"
+          id="fileInput"
           multiple
           class="text-lg border-2 border-cyan-400 rounded-xl px-3 py-2 shadow-sm focus:ring-2 text-gray-300 focus:ring-cyan-500"
         />
@@ -122,6 +131,7 @@ async function submitAssignment() {
             v-model="q.text"
             type="text"
             :placeholder="`${qIndex + 1}. Текст вопроса`"
+            required
             class="w-full text-xl border border-gray-300 rounded-xl px-3 py-2 shadow-sm focus:ring-2 focus:ring-cyan-500"
           />
 
@@ -135,6 +145,7 @@ async function submitAssignment() {
               v-model="opt.text"
               type="text"
               placeholder="Вариант ответа"
+              required
               class="flex-1 text-lg border border-gray-300 rounded-lg px-2 py-1 shadow-sm"
             />
 
@@ -185,7 +196,7 @@ async function submitAssignment() {
         >
           + Добавить вопрос
         </button>
-        
+
         <!-- Остальные поля -->
         <h2 class="text-3xl font-semibold text-gray-800 mt-4">
           Максимальный балл

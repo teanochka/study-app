@@ -1,21 +1,22 @@
 import { defineEventHandler, readMultipartFormData } from "h3";
 import fs from "fs/promises";
 import path from "path";
-import Assignment from "./models/Assignment";
+import Assignment from "../models/Assignment";
+import User from "../models/User";
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event);
   if (!session?.user) {
     throw createError({ statusCode: 401, statusMessage: "Unauthorized" });
   }
-  const teacherId = session.user.username;
+  const teacherId = await User.getIdByUsername(session.user.username);
 
   const form = await readMultipartFormData(event);
   if (!form)
     throw createError({ statusCode: 400, statusMessage: "Нет данных" });
 
-  function getField(name:string): string | null {
-    const field = form.find((f) => f.name === name && !f.filename );
+  function getField(name: string): string | null {
+    const field = form.find((f) => f.name === name && !f.filename);
     return field?.data?.toString() ?? null;
   }
 
@@ -26,22 +27,27 @@ export default defineEventHandler(async (event) => {
   const dueDate = getField("dueDate");
   const questionsRaw = getField("questions");
 
-  } 
-  const assignmentData = JSON.parse(assignmentDataField.data.toString());
+  const questions = questionsRaw ? JSON.parse(questionsRaw) : [];
 
   // Создаём документ задания в MongoDB
   const newAssignment = await Assignment.create({
-    ...assignmentData,
+    type,
+    subject,
+    maxScore,
+    groups,
+    dueDate,
+    questions,
     creator: teacherId,
     files: [],
   });
+  
   const assignmentId = newAssignment._id.toString();
 
   // Папка для файлов
   const uploadDir = path.join(
     process.cwd(),
     "uploads",
-    teacherId,
+    teacherId.toString(),
     "assignments",
     assignmentId
   );
