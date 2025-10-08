@@ -2,7 +2,7 @@ import User from "../models/User"
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
-  const { full_name, username, password, role } = body
+  const { full_name, username, password, role, group } = body
 
   const existingUser = await User.findOne({ username })
   if (existingUser) {
@@ -17,6 +17,7 @@ export default defineEventHandler(async (event) => {
     username,
     password,
     role,
+    group,
   })
 
   await setUserSession(event, {
@@ -24,6 +25,7 @@ export default defineEventHandler(async (event) => {
       username: newUser.username,
       full_name: newUser.full_name,
       role: newUser.role,
+      group: newUser.group,
     }
   })
 

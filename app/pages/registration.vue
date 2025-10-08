@@ -9,6 +9,7 @@ const registrationData = reactive({
   username: "",
   password: "",
   role: "student", // по умолчанию
+  group: "",
 });
 
 async function register() {
@@ -88,6 +89,20 @@ async function register() {
             <option value="student">Студент</option>
             <option value="teacher">Преподаватель</option>
           </select>
+        </div>
+
+        <!-- Номер группы (только для студента) -->
+        <div v-if="registrationData.role === 'student'">
+          <label class="block mb-2 text-lg font-medium text-gray-700"
+            >Номер группы</label
+          >
+          <input
+            type="text"
+            placeholder="123456"
+            v-model="registrationData.group"
+            required
+            class="w-full text-lg border-2 border-cyan-400 rounded-xl px-3 py-2 shadow-sm focus:ring-2 text-gray-700 focus:ring-cyan-500"
+          />
         </div>
 
         <!-- Кнопка регистрации -->

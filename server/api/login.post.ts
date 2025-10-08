@@ -1,3 +1,4 @@
+import { group } from "console"
 import User from "../models/User" 
 
 export default defineEventHandler(async (event) => {
@@ -19,6 +20,7 @@ export default defineEventHandler(async (event) => {
       username: user.username,
       full_name: user.full_name,
       role: user.role,
+      group: user.group,
     }
   })
 

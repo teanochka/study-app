@@ -35,4 +35,8 @@ AssignmentSchema.pre("validate", function (next) {
   next();
 });
 
+AssignmentSchema.statics.findBySubject = async function(subject: string) {
+  return await this.find({ subject });
+};
+
 export default model("Assignment", AssignmentSchema);

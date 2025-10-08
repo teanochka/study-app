@@ -5,7 +5,8 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['student', 'teacher'], default: 'student' },
-})
+  group: { type: String, required: false},
+}) 
 
 // Создание пользователя
 userSchema.statics.createUser = async function (userData) {

@@ -1,5 +1,20 @@
-<script lang="ts">
-definePageMeta({ middleware: "teacher" });
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+const { user, loggedIn, fetch } = useUserSession()
+await fetch()
+
+const subjects = ref<string[]>([])
+
+onMounted(async () => {
+  console.log("onMounted: loggedIn =", loggedIn.value, "user =", user.value)
+  if (loggedIn.value && user.value?.role === "student" && user.value?.group) {
+    console.log("Запрос к API для группы:", user.value.group)
+    subjects.value = await $fetch("/api/group-subjects", {
+      params: { group: user.value.group }
+    })
+    console.log("Полученные предметы:", subjects.value)
+  }
+})
 </script>
 
 <template>
@@ -24,16 +39,16 @@ definePageMeta({ middleware: "teacher" });
           </button>
         </div>
 
-        <!-- Курсы -->
-        <div
-          class="text-black py-4 px-5 border-2 rounded-2xl border-cyan-400 text-2xl font-bold shadow-sm hover:shadow-md transition"
-        >
-          Мобильное программирование
-        </div>
-        <div
-          class="text-black py-4 px-5 border-2 rounded-2xl border-cyan-400 text-2xl font-bold shadow-sm hover:shadow-md transition"
-        >
-          Интернет программирование
+        <!-- Курсы для студента -->
+        <div v-if="loggedIn && user?.role === 'student'" class="flex flex-col gap-2">
+          <div
+            v-for="subject in subjects"
+            :key="subject"
+            class="text-black py-4 px-5 border-2 rounded-2xl border-cyan-400 text-2xl font-bold shadow-sm hover:shadow-md transition cursor-pointer"
+            @click="navigateTo(`/assignments?subject=${encodeURIComponent(subject)}`)"
+          >
+            {{ subject }}
+          </div>
         </div>
       </div>
     </div>
